@@ -86,6 +86,24 @@ public class ODTPreprocessorAnnotationTestCase
         + "</text:section>"
         + "</office:document-content>";
 
+    private static final String TEXT_BEETWEN_ANNOTATION_XML = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        + "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" "
+        + "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" "
+        + "xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" "
+        + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+
+        + "<text:p>prefix text<office:annotation office:name=\"__Annotation__6162_2682983200\">"
+        + "<dc:creator>unknown</dc:creator><dc:date>2021-09-14T14:34:52.967965632</dc:date>"
+        + "<text:p><text:span>$firstAnnotationVariable</text:span></text:p></office:annotation>"
+        + "First Annnotation Placeholder<office:annotation-end office:name=\"__Annotation__6162_2682983200\" />"
+        + "_text placed between two annotation_"
+        + "<office:annotation office:name=\"__Annotation__6163_2682983200\"><dc:creator>unknown</dc:creator>"
+        + "<dc:date>2021-09-14T14:35:03.220065246</dc:date><text:p><text:span>$secondAnnotationVariable</text:span>"
+        + "</text:p></office:annotation>Second Annnotation Placeholder"
+        + "<office:annotation-end office:name=\"__Annotation__6163_2682983200\" />"
+        + "suffix text</text:p>"
+        + "</office:document-content>";
+
     public void testNestedTable()
         throws Exception
     {
@@ -175,6 +193,27 @@ public class ODTPreprocessorAnnotationTestCase
             + "</text:span></text:p></text:section>"
 
             + "#end"
+
+            + "</office:document-content>", writer.toString() );
+    }
+
+    public void testTextBeetweenAnnotations()
+            throws Exception
+    {
+        final ODTPreprocessor preprocessor = new ODTPreprocessor();
+        final InputStream stream =
+                        IOUtils.toInputStream( TEXT_BEETWEN_ANNOTATION_XML, "UTF-8" );
+        final StringWriter writer = new StringWriter();
+
+        preprocessor.preprocess( "test", stream, writer, null, null, null );
+
+        assertEquals( "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+            + "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" "
+            + "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" "
+            + "xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" "
+
+            + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+            + "<text:p>prefix text$firstAnnotationVariable_text placed between two annotation_$secondAnnotationVariablesuffix text</text:p>"
 
             + "</office:document-content>", writer.toString() );
     }

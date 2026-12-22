@@ -312,7 +312,7 @@ public class ODTBufferedDocumentContentHandler
                     if ( annotationHelper.hasReplacement() )
                     {
                         String replacement = formatDirective( annotationHelper.getReplacement() );
-                        getCurrentElement().setInnerText(replacement);
+                        super.flushCharacters( replacement );
                     }
                 }
             }
@@ -453,7 +453,7 @@ public class ODTBufferedDocumentContentHandler
                 }
                 super.flushCharacters( characters );
             }
-            else if (annotationHelper.isParsing() )
+            else if ( annotationHelper.isParsing() )
             {
                 annotationHelper.append(characters);
             }
@@ -477,7 +477,7 @@ public class ODTBufferedDocumentContentHandler
                     if ( annotationHelper.hasReplacement() )
                     {
                         String replacement = formatDirective( annotationHelper.getReplacement() );
-                        getCurrentElement().setInnerText(replacement);
+                        super.flushCharacters( replacement );
                     }
                 }
             }

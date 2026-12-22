@@ -24,60 +24,6 @@
  */
 package fr.opensagres.poi.xwpf.converter.core.styles;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.poi.ooxml.POIXMLDocumentPart;
-import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
-import org.apache.poi.xwpf.usermodel.UnderlinePatterns;
-import org.apache.poi.xwpf.usermodel.VerticalAlign;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFParagraph;
-import org.apache.poi.xwpf.usermodel.XWPFRelation;
-import org.apache.poi.xwpf.usermodel.XWPFRun;
-import org.apache.poi.xwpf.usermodel.XWPFSettings;
-import org.apache.poi.xwpf.usermodel.XWPFTable;
-import org.apache.poi.xwpf.usermodel.XWPFTableCell;
-import org.apache.poi.xwpf.usermodel.XWPFTableRow;
-import org.apache.xmlbeans.XmlException;
-import org.openxmlformats.schemas.drawingml.x2006.main.ThemeDocument;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBorder;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTDocDefaults;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTFont;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTNumPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTP;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRow;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSettings;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTString;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyle;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyles;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTabs;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPrBase;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPrEx;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblStylePr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTc;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTextDirection;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTrPr;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTwipsMeasure;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.FontsDocument;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.STVerticalJc.Enum;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.SettingsDocument;
-
 import fr.opensagres.poi.xwpf.converter.core.BorderSide;
 import fr.opensagres.poi.xwpf.converter.core.Color;
 import fr.opensagres.poi.xwpf.converter.core.ParagraphLineSpacing;
@@ -97,6 +43,7 @@ import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphIndentati
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphIndentationRightValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphLineSpacingValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphNumPrValueProvider;
+import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphRunDirectionProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphSpacingAfterValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphSpacingBeforeValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.paragraph.ParagraphTabsValueProvider;
@@ -124,6 +71,7 @@ import fr.opensagres.poi.xwpf.converter.core.styles.table.TableMarginBottomValue
 import fr.opensagres.poi.xwpf.converter.core.styles.table.TableMarginLeftValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.table.TableMarginRightValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.table.TableMarginTopValueProvider;
+import fr.opensagres.poi.xwpf.converter.core.styles.table.TableRunDirectionValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.table.TableWidthValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.table.cell.TableCellBackgroundColorValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.table.cell.TableCellBorderBottomValueProvider;
@@ -150,6 +98,62 @@ import fr.opensagres.poi.xwpf.converter.core.styles.table.row.TableRowMarginRigh
 import fr.opensagres.poi.xwpf.converter.core.styles.table.row.TableRowMarginTopValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.utils.DxaUtil;
 import fr.opensagres.poi.xwpf.converter.core.utils.StringUtils;
+import fr.opensagres.poi.xwpf.converter.core.utils.XWPFUtils;
+import org.apache.poi.ooxml.POIXMLDocumentPart;
+import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
+import org.apache.poi.xwpf.usermodel.UnderlinePatterns;
+import org.apache.poi.xwpf.usermodel.VerticalAlign;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRelation;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.apache.poi.xwpf.usermodel.XWPFSettings;
+import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.apache.poi.xwpf.usermodel.XWPFTableCell;
+import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.apache.xmlbeans.XmlException;
+import org.openxmlformats.schemas.drawingml.x2006.main.ThemeDocument;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBorder;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTDocDefaults;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTFont;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTNumPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTOnOff;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTP;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPrBase;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRow;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSettings;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTString;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyle;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyles;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTabs;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPrBase;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPrEx;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblStylePr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTc;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTextDirection;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTrPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTwipsMeasure;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.FontsDocument;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STVerticalJc.Enum;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.SettingsDocument;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class XWPFStylesDocument
 {
@@ -270,11 +274,9 @@ public class XWPFStylesDocument
         List<CTStyle> s = styles.getStyleList();
         for ( CTStyle style : s )
         {
-            org.openxmlformats.schemas.wordprocessingml.x2006.main.STOnOff.Enum isDefault = style.getDefault();
             org.openxmlformats.schemas.wordprocessingml.x2006.main.STStyleType.Enum type = style.getType();
 
-            boolean isDefaultStyle =
-                ( isDefault != null && isDefault.intValue() == org.openxmlformats.schemas.wordprocessingml.x2006.main.STOnOff.INT_X_1 );
+            boolean isDefaultStyle = XWPFUtils.isOn(style.xgetDefault());
             if ( isDefaultStyle )
             {
                 // default
@@ -341,7 +343,7 @@ public class XWPFStylesDocument
         return ParagraphSpacingBeforeValueProvider.INSTANCE.getValue( docxParagraph, this );
     }
 
-    public Float getSpacingBefore( CTPPr pPr )
+    public Float getSpacingBefore( CTPPrBase pPr )
     {
         return ParagraphSpacingBeforeValueProvider.INSTANCE.getValue( pPr );
     }
@@ -358,7 +360,7 @@ public class XWPFStylesDocument
         return ParagraphSpacingAfterValueProvider.INSTANCE.getValue( docxParagraph, this );
     }
 
-    public Float getSpacingAfter( CTPPr pPr )
+    public Float getSpacingAfter( CTPPrBase pPr )
     {
         return ParagraphSpacingAfterValueProvider.INSTANCE.getValue( pPr );
     }
@@ -375,7 +377,7 @@ public class XWPFStylesDocument
         return ParagraphIndentationLeftValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public Float getIndentationLeft( CTPPr pPr )
+    public Float getIndentationLeft( CTPPrBase pPr )
     {
         return ParagraphIndentationLeftValueProvider.INSTANCE.getValue( pPr );
     }
@@ -392,7 +394,7 @@ public class XWPFStylesDocument
         return ParagraphIndentationRightValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public Float getIndentationRight( CTPPr pPr )
+    public Float getIndentationRight( CTPPrBase pPr )
     {
         return ParagraphIndentationRightValueProvider.INSTANCE.getValue( pPr );
     }
@@ -409,7 +411,7 @@ public class XWPFStylesDocument
         return ParagraphIndentationFirstLineValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public Float getIndentationFirstLine( CTPPr pPr )
+    public Float getIndentationFirstLine( CTPPrBase pPr )
     {
         return ParagraphIndentationFirstLineValueProvider.INSTANCE.getValue( pPr );
     }
@@ -426,7 +428,7 @@ public class XWPFStylesDocument
         return ParagraphIndentationHangingValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public Float getIndentationHanging( CTPPr pPr )
+    public Float getIndentationHanging( CTPPrBase pPr )
     {
         return ParagraphIndentationHangingValueProvider.INSTANCE.getValue( pPr );
     }
@@ -443,9 +445,14 @@ public class XWPFStylesDocument
         return ParagraphBackgroundColorValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public Color getBackgroundColor( CTPPr pPr )
+    public Color getBackgroundColor( CTPPrBase pPr )
     {
         return ParagraphBackgroundColorValueProvider.INSTANCE.getValue( pPr );
+    }
+
+    /*enabling bidirectional support*/
+    public CTOnOff getParagraphRunDirection(XWPFParagraph docxParagraph) {
+        return ParagraphRunDirectionProvider.INSTANCE.getValue( docxParagraph, this );
     }
 
     /**
@@ -457,7 +464,7 @@ public class XWPFStylesDocument
         return ParagraphAlignmentValueProvider.INSTANCE.getValue( paragraph, this );
     }
 
-    public ParagraphAlignment getParagraphAlignment( CTPPr pPr )
+    public ParagraphAlignment getParagraphAlignment( CTPPrBase pPr )
     {
         return ParagraphAlignmentValueProvider.INSTANCE.getValue( pPr );
     }
@@ -784,6 +791,12 @@ public class XWPFStylesDocument
     {
         return fr.opensagres.poi.xwpf.converter.core.openxmlformats.styles.table.TableWidthValueProvider.INSTANCE.getValue( table,
                                                                                                                          this );
+    }
+
+    /*enabling bidirectional support*/
+    public CTOnOff getTableRunDirection(XWPFTable table )
+    {
+        return TableRunDirectionValueProvider.INSTANCE.getValue( table, this );
     }
 
     public ParagraphAlignment getTableAlignment( XWPFTable table )
@@ -1415,7 +1428,7 @@ public class XWPFStylesDocument
                 {
                     if ( !value.isNil() )
                     {
-                        this.defaultTabStop = DxaUtil.dxa2points( value.getVal() );
+                        this.defaultTabStop = DxaUtil.dxa2points( value.xgetVal() );
                     }
 
                 }

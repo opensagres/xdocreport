@@ -25,7 +25,7 @@
 package fr.opensagres.poi.xwpf.converter.core.styles;
 
 import java.math.BigInteger;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,7 +47,9 @@ public class TableInfo
 
     private final XWPFStylesDocument stylesDocument;
 
-    private final Map<XWPFTableCell, TableCellInfo> cellInfos;
+    // Keyed by CTTc because cells inside a w:sdt are not part of XWPFTableRow#getTableCells() and so
+    // the same w:tc can be wrapped by several XWPFTableCell instances.
+    private final Map<CTTc, TableCellInfo> cellInfos;
 
     private Integer nbColumns;
 
@@ -62,7 +64,7 @@ public class TableInfo
     public TableInfo( XWPFTable table, XWPFStylesDocument stylesDocument )
     {
         this.table = table;
-        this.cellInfos = new HashMap<XWPFTableCell, TableCellInfo>();
+        this.cellInfos = new IdentityHashMap<CTTc, TableCellInfo>();
         this.stylesDocument = stylesDocument;
         this.nbColumns = null;
 
@@ -77,14 +79,14 @@ public class TableInfo
 
     public TableCellInfo getCellInfo( XWPFTableCell cell )
     {
-        TableCellInfo cellInfo = cellInfos.get( cell );
+        TableCellInfo cellInfo = cellInfos.get( cell.getCTTc() );
         if ( cellInfo != null )
         {
             return cellInfo;
         }
         // Compute it
         computeCellInfos( cell.getTableRow() );
-        return cellInfos.get( cell );
+        return cellInfos.get( cell.getCTTc() );
 
     }
 
@@ -127,7 +129,7 @@ public class TableInfo
                     XWPFTableCell cell = new XWPFTableCell( ctTc, row, row.getTable().getBody() );
                     cellIndex = getCellIndex( cellIndex, cell );
                     lastCol = ( cellIndex == nbColumns - 1 );
-                    addCellInfo( row.getTableCell( ctTc ), firstRow, lastRow, firstCol, lastCol );
+                    addCellInfo( cell, firstRow, lastRow, firstCol, lastCol );
                     firstCol = false;
                 }
             }
@@ -138,7 +140,7 @@ public class TableInfo
     public void addCellInfo( XWPFTableCell cell, boolean firstRow, boolean lastRow, boolean firstCol, boolean lastCol )
     {
         TableCellInfo cellInfo = new TableCellInfo( this, firstRow, lastRow, firstCol, lastCol );
-        cellInfos.put( cell, cellInfo );
+        cellInfos.put( cell.getCTTc(), cellInfo );
     }
 
     private int getCellIndex( int cellIndex, XWPFTableCell cell )

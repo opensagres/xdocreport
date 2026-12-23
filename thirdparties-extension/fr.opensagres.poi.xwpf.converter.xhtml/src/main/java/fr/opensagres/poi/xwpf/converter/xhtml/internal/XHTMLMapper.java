@@ -102,6 +102,7 @@ import fr.opensagres.poi.xwpf.converter.core.styles.run.RunFontStyleStrikeValueP
 import fr.opensagres.poi.xwpf.converter.core.styles.run.RunTextHighlightingValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.utils.DxaUtil;
 import fr.opensagres.poi.xwpf.converter.core.utils.StringUtils;
+import fr.opensagres.poi.xwpf.converter.core.utils.XWPFRunHelper;
 import fr.opensagres.poi.xwpf.converter.xhtml.XHTMLOptions;
 import fr.opensagres.poi.xwpf.converter.xhtml.internal.styles.CSSStyle;
 import fr.opensagres.poi.xwpf.converter.xhtml.internal.styles.CSSStylePropertyConstants;
@@ -263,7 +264,7 @@ public class XHTMLMapper
 			this.currentParagraph = (XWPFParagraph) run.getParent();
 		}
 
-        XWPFParagraph paragraph = run.getParagraph();
+        XWPFParagraph paragraph = XWPFRunHelper.getParagraph( run );
         // 1) create attributes
 
         // 1.1) Create "class" attributes.
@@ -337,7 +338,8 @@ public class XHTMLMapper
 			run.setFontFamily(getStylesDocument().getFontFamilyAscii(run));
 		}
     	
-		if(run.getFontSize() <= 0) {
+		Double fontSize = run.getFontSizeAsDouble();
+		if(fontSize == null || fontSize <= 0) {
 			run.setFontSize(getStylesDocument().getFontSize(run).intValue());
 		}
 		

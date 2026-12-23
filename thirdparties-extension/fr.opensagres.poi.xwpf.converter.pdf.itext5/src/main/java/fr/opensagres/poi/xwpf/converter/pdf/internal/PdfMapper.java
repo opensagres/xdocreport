@@ -1318,7 +1318,7 @@ public class PdfMapper
                 }
             }
         }
-        pictureCur.dispose();
+        pictureCur.close();
     }
 
     protected void visitVmlPicture(

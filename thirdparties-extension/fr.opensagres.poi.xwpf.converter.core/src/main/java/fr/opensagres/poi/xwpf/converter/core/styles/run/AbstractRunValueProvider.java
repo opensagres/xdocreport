@@ -41,6 +41,7 @@ import fr.opensagres.poi.xwpf.converter.core.styles.AbstractValueProvider;
 import fr.opensagres.poi.xwpf.converter.core.styles.XWPFStylesDocument;
 import fr.opensagres.poi.xwpf.converter.core.utils.StringUtils;
 import fr.opensagres.poi.xwpf.converter.core.utils.StylesHelper;
+import fr.opensagres.poi.xwpf.converter.core.utils.XWPFRunHelper;
 
 public abstract class AbstractRunValueProvider<Value>
     extends AbstractValueProvider<Value, XWPFRun>
@@ -100,7 +101,7 @@ public abstract class AbstractRunValueProvider<Value>
     @Override
     protected String[] getStyleID( XWPFRun run )
     {
-        XWPFParagraph paragraph = run.getParagraph();
+        XWPFParagraph paragraph = XWPFRunHelper.getParagraph( run );
         List<String> styleIDs = StylesHelper.getStyleIDs( paragraph );
         CTRPr rPr = getRPr( run );
         if ( rPr != null && rPr.sizeOfRStyleArray() > 0 )
@@ -131,6 +132,6 @@ public abstract class AbstractRunValueProvider<Value>
     @Override
     protected XWPFTableCell getParentTableCell( XWPFRun run )
     {
-        return StylesHelper.getEmbeddedTableCell( run.getParagraph() );
+        return StylesHelper.getEmbeddedTableCell( XWPFRunHelper.getParagraph( run ) );
     }
 }

@@ -26,6 +26,9 @@ package fr.opensagres.poi.xwpf.converter.core.utils;
 
 import java.util.List;
 
+import org.apache.poi.xwpf.usermodel.IRunBody;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTFldChar;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
@@ -48,6 +51,18 @@ public class XWPFRunHelper
     private static final String HYPERLINK = "HYPERLINK";
 
     private static final String QUOTE = "\"";
+
+    /**
+     * Returns the paragraph which owns the given run and null if the parent of the run is not a paragraph.
+     *
+     * @param run
+     * @return
+     */
+    public static XWPFParagraph getParagraph( XWPFRun run )
+    {
+        IRunBody parent = run.getParent();
+        return parent instanceof XWPFParagraph ? (XWPFParagraph) parent : null;
+    }
 
     /**
      * Returns the fldChar of the given run and null otherwise.

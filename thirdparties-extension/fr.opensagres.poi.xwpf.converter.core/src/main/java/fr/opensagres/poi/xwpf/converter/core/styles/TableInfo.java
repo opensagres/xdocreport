@@ -134,7 +134,7 @@ public class TableInfo
                 }
             }
         }
-        c.dispose();
+        c.close();
     }
 
     public void addCellInfo( XWPFTableCell cell, boolean firstRow, boolean lastRow, boolean firstCol, boolean lastCol )

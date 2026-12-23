@@ -237,7 +237,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
         {
             if ( cursor != null )
             {
-                cursor.dispose();
+                cursor.close();
             }
         }
     }
@@ -366,7 +366,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
         {
             if ( cursor != null )
             {
-                cursor.dispose();
+                cursor.close();
             }
         }
     }
@@ -531,7 +531,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
                 visitDrawing( (CTDrawing) o, paragraphContainer );
             }
         }
-        c.dispose();
+        c.close();
     }
 
     protected abstract void visitText( CTText ctText, boolean pageNumber, T paragraphContainer )
@@ -603,7 +603,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
         {
             if ( cursor != null )
             {
-                cursor.dispose();
+                cursor.close();
             }
         }
     }
@@ -645,7 +645,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
         {
             if ( cursor != null )
             {
-                cursor.dispose();
+                cursor.close();
             }
         }
 
@@ -769,7 +769,7 @@ public abstract class OpenXMlFormatsVisitor<T, O extends Options, E extends IXWP
                                       parentContainer );
                     }
                 }
-                c.dispose();
+                c.close();
             }
         }
     }

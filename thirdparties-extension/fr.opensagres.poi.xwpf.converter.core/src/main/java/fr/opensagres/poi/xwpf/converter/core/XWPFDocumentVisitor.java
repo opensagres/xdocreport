@@ -723,7 +723,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                 }
             }
         }
-        c.dispose();
+        c.close();
     }
 
     private void process( XWPFParagraph paragraph, T paragraphContainer, boolean pageNumber, String url,
@@ -737,7 +737,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                 if ( oAfterSeparate instanceof CTR )
                 {
                     CTR ctr = (CTR) oAfterSeparate;
-                    XWPFRun run = new XWPFRun( ctr, paragraph );
+                    XWPFRun run = new XWPFRun( ctr, (IRunBody) paragraph );
                     visitRun( run, pageNumber, url, paragraphContainer );
                 }
                 else
@@ -774,7 +774,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
             CTSdtContentRun run = ( (CTSdtRun) o ).getSdtContent();
             for ( CTR r : run.getRList() )
             {
-                XWPFRun ru = new XWPFRun( r, paragraph );
+                XWPFRun ru = new XWPFRun( r, (IRunBody) paragraph );
                 visitRun( ru, false, null, paragraphContainer );
             }
         }
@@ -782,7 +782,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
         {
             for ( CTR r : ( (CTRunTrackChange) o ).getRList() )
             {
-                XWPFRun run = new XWPFRun( r, paragraph );
+                XWPFRun run = new XWPFRun( r, (IRunBody) paragraph );
                 visitRun( run, false, null, paragraphContainer );
             }
         }
@@ -803,7 +803,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
             }
             for ( CTR r : simpleField.getRList() )
             {
-                XWPFRun run = new XWPFRun( r, paragraph );
+                XWPFRun run = new XWPFRun( r, (IRunBody) paragraph );
                 visitRun( run, fieldPageNumber, fieldHref, paragraphContainer );
             }
         }
@@ -881,7 +881,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                 String tagName = o.getDomNode().getNodeName();
                 if ( "w:tab".equals( tagName ) )
                 {
-                    CTTabs tabs = stylesDocument.getParagraphTabs( run.getParagraph() );
+                    CTTabs tabs = stylesDocument.getParagraphTabs( XWPFRunHelper.getParagraph( run ) );
                     visitTabs( tabs, paragraphContainer );
                 }
                 if ( "w:br".equals( tagName ) )
@@ -909,7 +909,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
         {
             visitStyleText( run, text.toString(), paragraphContainer, pageNumber );
         }
-        c.dispose();
+        c.close();
     }
 
     protected boolean hasTextStyles( CTRPr rPr )
@@ -1075,7 +1075,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                     }
                 }
             }
-            c.dispose();
+            c.close();
         }
         else
         {
@@ -1342,7 +1342,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                 bodyElements.add( t );
             }
         }
-        cursor.dispose();
+        cursor.close();
     }
 
     /**
@@ -1502,7 +1502,7 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                                       parentContainer );
                     }
                 }
-                c.dispose();
+                c.close();
             }
         }
     }

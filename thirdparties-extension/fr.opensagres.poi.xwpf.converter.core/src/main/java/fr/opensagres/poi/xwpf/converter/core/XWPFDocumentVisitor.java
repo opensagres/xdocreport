@@ -1063,11 +1063,6 @@ public abstract class XWPFDocumentVisitor<T, O extends Options, E extends IXWPFM
                         XWPFTableCell cell = new XWPFTableCell( ctTc, row, row.getTable().getBody() );
                         int nextCellIndex = getCellIndex( cellIndex, cell );
                         lastCol = ( nextCellIndex == nbColumns );
-                        List<XWPFTableCell> rowCells = row.getTableCells();
-                        if ( !rowCells.contains( cell ) )
-                        {
-                            rowCells.add( cell );
-                        }
                         vMergedCells = getVMergedCells( cell, rowIndex, cellIndex );
                         if ( vMergedCells == null || vMergedCells.size() > 0 )
                         {
